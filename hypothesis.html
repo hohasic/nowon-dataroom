@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가설 검증 · 동네 ON</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+aside a.nav{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:white;padding:12px 8px;border-radius:8px;color:#51596d;text-decoration:none}
+aside a.nav:hover,aside a.nav.active{background:#e9edfb;color:#394db5}
+.jump{display:block;font-size:13px;padding:9px 8px 9px 18px}
+.hyp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.hyp-tiles .tile{min-height:auto}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;padding:5px 10px;border-radius:999px;letter-spacing:0}
+.v-yes{background:#e6f4ec;color:#1d6b3f}.v-part{background:#fff3df;color:#8a5300}.v-no{background:#fdeaea;color:#a12b2b}
+.v-yes::before{content:"✓"}.v-part::before{content:"◐"}.v-no::before{content:"✕"}
+.kicker{color:#4356c5;font-weight:600;letter-spacing:1px;font-size:12px}
+.h2{font-size:22px;margin:6px 0 4px}
+.spec{display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid #e5e7ee;border-radius:10px;overflow:hidden;margin:16px 0}
+.spec div{padding:10px 12px;border-bottom:1px solid #eceef3}
+.spec div:nth-child(odd){background:#f6f7fb;color:#51596d;font-weight:600}
+.spec div:nth-last-child(-n+2){border-bottom:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.card{border:1px solid #e5e7ee;border-radius:12px;padding:16px;background:#fff}
+.card h4{margin:0 0 4px;font-size:15px}
+.card .sub{margin:0 0 12px;font-size:13px}
+.note{background:#f6f7fb;border-left:3px solid #4356c5;padding:12px 14px;border-radius:6px;color:#3a4156;margin:14px 0}
+.warn{background:#fff8ec;border-left:3px solid #c98200;padding:12px 14px;border-radius:6px;color:#3a4156;margin:14px 0}
+.find{margin:8px 0;padding-left:20px}.find li{margin:6px 0;line-height:1.55}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.seg button{border:1px solid #dce0ea;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:#51596d}
+.seg button.on{background:#4356c5;border-color:#4356c5;color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#51596d;margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{font:12px system-ui,sans-serif;fill:#51596d}
+svg .muted{fill:#8a91a5}
+svg text.mono{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#a1-map svg{max-width:430px!important;margin:auto}
+#tip{position:fixed;pointer-events:none;background:#222638;color:#fff;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:8px;border-bottom:1px solid #eceef3;text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{background:#f0f2f8;position:static}
+details summary{cursor:pointer;color:#4356c5;font-weight:600;margin:10px 0}
+.mono{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}.hyp-tiles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <h2>▦ 동네 ON</h2><small>DONGNE ON</small>
+  <h5>WORKSPACE</h5>
+  <a class="nav" href="./index.html">▦ 통합 데이터 탐색</a>
+  <a class="nav active" href="./hypothesis.html">◎ 가설 검증</a>
+  <h5>이 페이지</h5>
+  <a class="nav jump" href="#a1">A1 · 생활 편의</a>
+  <a class="nav jump" href="#b3">B3 · 소비 구조</a>
+  <a class="nav jump" href="#method">데이터·방법 노트</a>
+</aside>
+<main>
+<header>⌂　노원 생활·상권 데이터　/　<span>가설 검증</span></header>
+<section>
+  <small>● HYPOTHESIS TESTING · 2 HYPOTHESES</small>
+  <h1>두 가지 가설, <em>데이터로 확인.</em></h1>
+  <p>‘생활 편의’와 ‘물가(생활비)’ 두 축에서 하나씩 가설을 세우고, 미리 정한 기준으로 검정했습니다. 통념 → 가설 → 검정 → 판정 순서로 읽으면 됩니다.</p>
+
+  <div class="hyp-tiles" id="tiles"></div>
+
+  <!-- ================= A1 ================= -->
+  <article id="a1">
+    <div class="kicker">Ⅰ. 생활 편의 · 가설 A1</div>
+    <div class="h2">노원구 생활편의시설은 동네마다 고르게 있을까?</div>
+    <p id="a1-lead"></p>
+    <div class="spec">
+      <div>통념</div><div>노원구는 계획적으로 개발된 지역이라 편의시설이 동네마다 고르게 있다.</div>
+      <div>연구가설 (H₁)</div><div>노원구 생활편의시설은 <b>인구에 비례해 배치했을 때보다</b> 특정 행정동에 더 몰려 있다.</div>
+      <div>귀무가설 (H₀)</div><div>시설 분포는 ‘동별 인구에 비례해 무작위로 배치한 경우’와 다르지 않다.</div>
+      <div>분석 단위</div><div>노원구 19개 행정동 · 인구는 2026년 3분기 등록인구</div>
+      <div>대상 시설</div><div>도서관 34곳 · 공영주차장 24곳 · 전통시장·상점가 9곳 (모두 좌표 보유)</div>
+      <div>검정 방법</div><div>통계량: 동별 ‘인구 1만 명당 시설 수’의 변동계수(CV). 같은 개수의 시설을 인구 비례 확률로 19개 동에 20,000번 무작위 배치해 CV 분포(귀무분포)를 만들고, 실제 CV와 비교했습니다.</div>
+      <div>판정 기준</div><div>실제 CV가 귀무분포의 상위 5% 안(단측 p &lt; 0.05)이면 H₁ 채택. 하위 5%면 ‘우연보다 더 고르게 배치’로 해석합니다.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>검정 결과: 실제 CV vs 무작위 배치 범위</h4>
+        <p class="sub">회색 막대 = 인구 비례 무작위 배치 시 CV의 90% 범위(5~95%), 점 = 실제 노원구 값</p>
+        <div id="a1-null"></div>
+        <div class="legend"><span><i style="background:#dfe3ef"></i>무작위 배치 90% 범위</span><span><i style="background:#8a91a5;width:2px"></i>무작위 배치 중앙값</span><span><i style="background:#4356c5;border-radius:50%"></i>실제 값</span></div>
+      </div>
+      <div class="card">
+        <h4>시설별 판정</h4>
+        <p class="sub">p(상측) = 무작위 배치에서 실제보다 더 몰릴 확률</p>
+        <table class="tbl mono" id="a1-null-tbl"></table>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <h4>행정동별 인구 1만 명당 시설 수</h4>
+        <p class="sub">색이 진할수록 시설이 많습니다. 동에 마우스를 올리면 상세 값이 보입니다.</p>
+        <div class="seg" id="a1-metric"></div>
+        <div class="seg" id="a1-layers"></div>
+        <div id="a1-map"></div>
+        <div class="legend" id="a1-map-legend"></div>
+      </div>
+      <div class="card">
+        <h4 id="a1-bar-title">행정동 순위</h4>
+        <p class="sub">왼쪽 지도에서 고른 지표 기준 · 막대에 마우스를 올리면 시설 수가 보입니다.</p>
+        <div id="a1-bars"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <h4>동 중심에서 가장 가까운 전통시장까지 거리</h4>
+        <p class="sub">점선 = 1km(도보 약 15분). 동 경계 안쪽 대표점 기준 직선거리입니다.</p>
+        <div id="a1-dist"></div>
+      </div>
+      <div class="card">
+        <h4>보조 분석: 고령인구 비율과 편의 수준</h4>
+        <p class="sub">편의지수 = 세 시설의 1만 명당 수를 표준화(z)해 평균한 값</p>
+        <div id="a1-scatter"></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">해석</h3>
+    <ul class="find" id="a1-find"></ul>
+    <div class="warn"><b>한계</b> · 공중화장실(245곳)은 좌표가 없고, 주소를 지도 좌표로 바꿔 보니 생활권 화장실 129곳 중 60곳(47%)만 정확히 위치를 찾을 수 있어 분석에서 제외했습니다. 시설 9곳뿐인 전통시장은 표본이 작아 p값이 불안정합니다. 시설은 동 경계를 넘어 이용되므로, ‘1만 명당 시설 수’와 함께 거리 지표를 같이 봐야 합니다.</div>
+    <details><summary>행정동별 원자료 표 보기</summary><div class="scroll"><table class="tbl mono" id="a1-table"></table></div></details>
+  </article>
+
+  <!-- ================= B3 ================= -->
+  <article id="b3">
+    <div class="kicker">Ⅱ. 물가(생활비) · 가설 B3</div>
+    <div class="h2">노원구에서 쓰는 돈은 교육·의료에 몰려 있을까?</div>
+    <p id="b3-lead"></p>
+    <div class="spec">
+      <div>통념</div><div>노원구는 중계동 학원가와 많은 고령 인구 때문에 교육비·의료비 비중이 크다.</div>
+      <div>연구가설 (H₁)</div><div>노원구 상권의 <b>교육·의료 지출 비중</b>은 서울 25개 자치구 중앙값보다 높고, 2021~2026년 내내 유지된다.</div>
+      <div>귀무가설 (H₀)</div><div>노원구의 교육·의료 지출 비중은 서울 중앙값보다 높지 않다(높을 확률 50%).</div>
+      <div>데이터</div><div>서울시 상권분석서비스(소비-자치구) · 2021년 1분기 ~ 2026년 2분기, 22개 분기 × 25개 구</div>
+      <div>검정 방법</div><div>① 분기마다 노원구 비중이 서울 중앙값보다 높은지 확인 → 부호검정(단측). ② 서울 상위 25%(25개 구 중 6위 이내)에 든 분기 수. ③ 서울 중앙값 대비 배수.</div>
+      <div>판정 기준</div><div>부호검정 p &lt; 0.05 → 채택. 상위 25% 유지 분기가 절반 이상이면 ‘상위권’으로 표기합니다.</div>
+    </div>
+    <div class="warn"><b>데이터 해석 주의</b> · 이 데이터는 주민이 쓴 돈이 아니라 <b>그 구 안의 가게에서 결제된 금액(카드 기반 추정)</b>에 가깝습니다. 서대문구는 의료 비중이 <span id="b3-anom-med"></span>, 구로구는 여가·문화 비중이 <span id="b3-anom-leis"></span>로 나타나는데, 대형병원이나 대형 상업시설이 있는 곳에서 생기는 패턴입니다. 그래서 이 가설은 ‘노원구 주민의 부담’이 아니라 <b>‘노원구 상권의 소비 구조’</b>를 검정합니다.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h4>2025년 지출 항목별 비중: 노원구 vs 서울 중앙값</h4>
+        <p class="sub">오른쪽 숫자 = 서울 중앙값 대비 배수 (1.0보다 크면 노원구가 더 높음)</p>
+        <div id="b3-dots"></div>
+        <div class="legend"><span><i style="background:#b9bfd0;border-radius:50%"></i>서울 25개 구 중앙값</span><span><i style="background:#4356c5;border-radius:50%"></i>노원구</span></div>
+      </div>
+      <div class="card">
+        <h4>검정 결과 (22개 분기)</h4>
+        <p class="sub">식료품은 참고용으로 함께 표시</p>
+        <table class="tbl mono" id="b3-test"></table>
+        <div class="note" style="margin-top:14px" id="b3-mech"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h4>연도별 추이: 노원구 vs 서울 중앙값</h4>
+      <p class="sub">2026년은 1~2분기 합계 · 점에 마우스를 올리면 순위가 보입니다.</p>
+      <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))" id="b3-trend"></div>
+      <div class="legend"><span><i style="background:#4356c5"></i>노원구</span><span><i style="background:#b9bfd0"></i>서울 25개 구 중앙값</span></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h4>2025년 교육 지출 비중: 서울 25개 구 순위</h4>
+      <p class="sub">지표 선택</p>
+      <div class="seg" id="b3-rank-sel"></div>
+      <div id="b3-rank"></div>
+    </div>
+
+    <h3 style="margin-top:22px">해석</h3>
+    <ul class="find" id="b3-find"></ul>
+    <div class="warn"><b>한계</b> · 결제 장소 기준이라 노원구 주민이 다른 구에서 쓴 돈은 빠지고, 다른 구 주민이 노원구에서 쓴 돈은 들어갑니다. 연속된 분기는 서로 비슷하게 움직이므로(자기상관) 부호검정 p값은 실제보다 작게 나올 수 있습니다. 주민의 실제 생활비 부담을 보려면 가계동향조사나 행정동별 소득 데이터를 함께 봐야 합니다.</div>
+  </article>
+
+  <article id="method">
+    <h3>데이터·방법 노트</h3>
+    <ul class="find">
+      <li><b>인구</b>: 서울시 등록인구(연령별/동별) 통계, 2026년 3분기 · 노원구 19개 행정동 합계 484,786명 / 서울 25개 구 연령 구조</li>
+      <li><b>행정동 경계</b>: 행정안전부 행정동 경계 기반 GeoJSON(vuski/admdongkor, 2025-04 버전)</li>
+      <li><b>시설 위치</b>: 도서관·공영주차장은 원자료 위경도, 전통시장은 UTM-K(EPSG:5179) 좌표를 위경도로 변환. 도서관 2곳(향기나무·월계어린이)은 원자료 좌표가 다른 도서관과 같아 주소로 다시 찾았습니다.</li>
+      <li><b>소비</b>: 서울시 상권분석서비스(소비-자치구), 서울신용보증재단 · 연간 비중은 분기 금액을 합산해 계산</li>
+      <li><b>재현</b>: 무작위 배치 시뮬레이션은 난수 시드 42, 20,000회. 분석 기준일 <span id="asof"></span>.</li>
+    </ul>
+  </article>
+</section>
+</main>
+</div>
+<div id="tip"></div>
+<script>
+const DATA={"asof":"2026-12-03","a1":{"main":["도서관","공영주차장","전통시장·상점가"],"coverage":{"도서관":{"total":34,"assigned":34},"공영주차장":{"total":24,"assigned":24},"전통시장·상점가":{"total":9,"assigned":9},"공중화장실(생활권)":{"total":129,"assigned":60}},"spearman_old_index":{"rho":0.037,"p":0.881},"dongs":[{"dong":"상계6·7동","pop":30208,"old":20.3,"area":1.43,"도서관":2,"공영주차장":6,"전통시장·상점가":1,"공중화장실(생활권)":7,"total":9,"total_p10k":2.98,"도서관_p10k":0.66,"공영주차장_p10k":1.99,"전통시장·상점가_p10k":0.33,"공중화장실(생활권)_p10k":2.32,"index":1.15,"dist":{"도서관":0.72,"공영주차장":0.2,"전통시장·상점가":0.05}},{"dong":"중계2·3동","pop":31082,"old":27.9,"area":0.95,"도서관":2,"공영주차장":2,"전통시장·상점가":3,"공중화장실(생활권)":1,"total":7,"total_p10k":2.25,"도서관_p10k":0.64,"공영주차장_p10k":0.64,"전통시장·상점가_p10k":0.97,"공중화장실(생활권)_p10k":0.32,"index":0.84,"dist":{"도서관":0.27,"공영주차장":0.38,"전통시장·상점가":0.11}},{"dong":"공릉1동","pop":35977,"old":22.8,"area":1.21,"도서관":3,"공영주차장":2,"전통시장·상점가":2,"공중화장실(생활권)":4,"total":7,"total_p10k":1.95,"도서관_p10k":0.83,"공영주차장_p10k":0.56,"전통시장·상점가_p10k":0.56,"공중화장실(생활권)_p10k":1.11,"index":0.6,"dist":{"도서관":0.15,"공영주차장":0.45,"전통시장·상점가":0.3}},{"dong":"상계8동","pop":21259,"old":16.7,"area":0.66,"도서관":2,"공영주차장":1,"전통시장·상점가":1,"공중화장실(생활권)":0,"total":4,"total_p10k":1.88,"도서관_p10k":0.94,"공영주차장_p10k":0.47,"전통시장·상점가_p10k":0.47,"공중화장실(생활권)_p10k":0.0,"index":0.59,"dist":{"도서관":0.18,"공영주차장":0.19,"전통시장·상점가":0.2}},{"dong":"상계5동","pop":22113,"old":28.2,"area":0.49,"도서관":1,"공영주차장":1,"전통시장·상점가":2,"공중화장실(생활권)":3,"total":4,"total_p10k":1.81,"도서관_p10k":0.45,"공영주차장_p10k":0.45,"전통시장·상점가_p10k":0.9,"공중화장실(생활권)_p10k":1.36,"index":0.39,"dist":{"도서관":0.04,"공영주차장":0.39,"전통시장·상점가":0.39}},{"dong":"상계10동","pop":17917,"old":19.2,"area":0.83,"도서관":2,"공영주차장":1,"전통시장·상점가":0,"공중화장실(생활권)":0,"total":3,"total_p10k":1.67,"도서관_p10k":1.12,"공영주차장_p10k":0.56,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.0,"index":0.39,"dist":{"도서관":0.22,"공영주차장":0.19,"전통시장·상점가":0.86}},{"dong":"중계본동","pop":22072,"old":13.6,"area":2.06,"도서관":2,"공영주차장":2,"전통시장·상점가":0,"공중화장실(생활권)":3,"total":4,"total_p10k":1.81,"도서관_p10k":0.91,"공영주차장_p10k":0.91,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":1.36,"index":0.36,"dist":{"도서관":0.35,"공영주차장":0.69,"전통시장·상점가":1.69}},{"dong":"월계1동","pop":20856,"old":22.7,"area":1.18,"도서관":2,"공영주차장":1,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":3,"total_p10k":1.44,"도서관_p10k":0.96,"공영주차장_p10k":0.48,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.48,"index":0.13,"dist":{"도서관":0.59,"공영주차장":1.06,"전통시장·상점가":1.77}},{"dong":"월계2동","pop":24697,"old":28.5,"area":1.99,"도서관":3,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":3,"total_p10k":1.21,"도서관_p10k":1.21,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.4,"index":0.12,"dist":{"도서관":0.26,"공영주차장":0.97,"전통시장·상점가":1.49}},{"dong":"하계1동","pop":25680,"old":21.8,"area":1.44,"도서관":2,"공영주차장":2,"전통시장·상점가":0,"공중화장실(생활권)":0,"total":4,"total_p10k":1.56,"도서관_p10k":0.78,"공영주차장_p10k":0.78,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.0,"index":0.1,"dist":{"도서관":0.28,"공영주차장":0.17,"전통시장·상점가":0.64}},{"dong":"중계4동","pop":18640,"old":24.8,"area":1.46,"도서관":2,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":2,"total_p10k":1.07,"도서관_p10k":1.07,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.54,"index":-0.06,"dist":{"도서관":0.46,"공영주차장":1.06,"전통시장·상점가":0.96}},{"dong":"상계1동","pop":36015,"old":26.1,"area":5.0,"도서관":2,"공영주차장":2,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":4,"total_p10k":1.11,"도서관_p10k":0.56,"공영주차장_p10k":0.56,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.28,"index":-0.34,"dist":{"도서관":0.85,"공영주차장":0.87,"전통시장·상점가":1.9}},{"dong":"상계2동","pop":18693,"old":23.8,"area":0.59,"도서관":1,"공영주차장":1,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":2,"total_p10k":1.07,"도서관_p10k":0.53,"공영주차장_p10k":0.53,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.53,"index":-0.38,"dist":{"도서관":0.13,"공영주차장":0.08,"전통시장·상점가":0.45}},{"dong":"상계9동","pop":18880,"old":23.0,"area":0.84,"도서관":1,"공영주차장":1,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":2,"total_p10k":1.06,"도서관_p10k":0.53,"공영주차장_p10k":0.53,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.53,"index":-0.39,"dist":{"도서관":0.28,"공영주차장":0.35,"전통시장·상점가":0.56}},{"dong":"중계1동","pop":25825,"old":12.5,"area":0.61,"도서관":1,"공영주차장":2,"전통시장·상점가":0,"공중화장실(생활권)":4,"total":3,"total_p10k":1.16,"도서관_p10k":0.39,"공영주차장_p10k":0.77,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":1.55,"index":-0.41,"dist":{"도서관":0.34,"공영주차장":0.21,"전통시장·상점가":0.89}},{"dong":"월계3동","pop":27757,"old":26.1,"area":1.17,"도서관":2,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":1,"total":2,"total_p10k":0.72,"도서관_p10k":0.72,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.36,"index":-0.52,"dist":{"도서관":0.22,"공영주차장":1.15,"전통시장·상점가":1.09}},{"dong":"하계2동","pop":19450,"old":18.7,"area":0.51,"도서관":1,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":0,"total":1,"total_p10k":0.51,"도서관_p10k":0.51,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.0,"index":-0.79,"dist":{"도서관":0.44,"공영주차장":0.51,"전통시장·상점가":0.7}},{"dong":"공릉2동","pop":41542,"old":17.3,"area":7.26,"도서관":2,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":29,"total":2,"total_p10k":0.48,"도서관_p10k":0.48,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":6.98,"index":-0.83,"dist":{"도서관":1.5,"공영주차장":1.9,"전통시장·상점가":1.62}},{"dong":"상계3·4동","pop":26123,"old":27.8,"area":5.78,"도서관":1,"공영주차장":0,"전통시장·상점가":0,"공중화장실(생활권)":2,"total":1,"total_p10k":0.38,"도서관_p10k":0.38,"공영주차장_p10k":0.0,"전통시장·상점가_p10k":0.0,"공중화장실(생활권)_p10k":0.77,"index":-0.96,"dist":{"도서관":0.31,"공영주차장":2.05,"전통시장·상점가":1.95}}],"points":{"도서관":[{"name":"노원중앙도서관","lat":37.6611,"lon":127.065008},{"name":"노원어린이도서관","lat":37.657951,"lon":127.076379},{"name":"월계도서관","lat":37.628637,"lon":127.056121},{"name":"상계도서관","lat":37.678528,"lon":127.051942},{"name":"불암도서관","lat":37.645292,"lon":127.082545},{"name":"화랑도서관","lat":37.62152,"lon":127.083006},{"name":"한내지혜의숲도서관","lat":37.623588,"lon":127.068782},{"name":"향기나무도서관","lat":37.646633,"lon":127.069779},{"name":"공릉행복도서관","lat":37.622048,"lon":127.072776},{"name":"월계어린이도서관","lat":37.624217,"lon":127.050523},{"name":"꿈꾸는작은도서관","lat":37.619991,"lon":127.062884},{"name":"달내작은도서관","lat":37.63251,"lon":127.050781},{"name":"도란도란작은도서관","lat":37.624778,"lon":127.073749},{"name":"책이랑친구랑작은도서관","lat":37.621287,"lon":127.083378},{"name":"가재울작은도서관","lat":37.640561,"lon":127.072559},{"name":"열린작은도서관","lat":37.632044,"lon":127.067951},{"name":"책누리작은도서관","lat":37.647803,"lon":127.080285},{"name":"책사랑북카페","lat":37.652548,"lon":127.077475},{"name":"하늘작은도서관","lat":37.642131,"lon":127.068731},{"name":"중계사랑북카페","lat":37.658764,"lon":127.077976},{"name":"푸른숲작은도서관","lat":37.679929,"lon":127.054963},{"name":"파랑새작은도서관","lat":37.657484,"lon":127.067865},{"name":"수락작은도서관","lat":37.67291,"lon":127.083157},{"name":"해솔작은도서관","lat":37.662979,"lon":127.069366},{"name":"메아리작은도서관","lat":37.65299,"lon":127.057987},{"name":"반디작은도서관","lat":37.666736,"lon":127.051552},{"name":"한울작은도서관","lat":37.664521,"lon":127.063819},{"name":"가온작은도서관","lat":37.661287,"lon":127.060262},{"name":"노원문화원","lat":37.628799,"lon":127.069801},{"name":"상계숲속작은도서관","lat":37.666736,"lon":127.051552},{"name":"초안산숲속작은도서관","lat":37.63208,"lon":127.044428},{"name":"한내행복발전소","lat":37.626508,"lon":127.061978},{"name":"하계어린이도서관","lat":37.636096,"lon":127.072493},{"name":"나무작은도서관","lat":37.653831,"lon":127.060178}],"공영주차장":[{"name":"석계역앞주차장","lat":37.615586,"lon":127.065188},{"name":"마들스타디움(근린공원)주차장","lat":37.644873,"lon":127.058305},{"name":"상계2동공영주차장","lat":37.656832,"lon":127.067638},{"name":"등나무근린공원주차장","lat":37.640316,"lon":127.067691},{"name":"중계근린공원주차장","lat":37.639542,"lon":127.06519},{"name":"수락산디자인서울거리주차장","lat":37.67579,"lon":127.056529},{"name":"주공12단지상가 뒤주차장","lat":37.665998,"lon":127.057932},{"name":"주공11단지상가 뒤주차장","lat":37.665738,"lon":127.055639},{"name":"주공4-6단지주변주차장","lat":37.652747,"lon":127.062985},{"name":"주공1-3단지주변주차장","lat":37.642755,"lon":127.055992},{"name":"구청사주변주차장","lat":37.654581,"lon":127.056297},{"name":"주공7단지 옆주차장","lat":37.658447,"lon":127.059996},{"name":"주공6단지상가주변주차장","lat":37.654111,"lon":127.064594},{"name":"주공3단지상가주변주차장","lat":37.653116,"lon":127.057996},{"name":"(구)북부지법주변주차장","lat":37.620174,"lon":127.076938},{"name":"유경백화점 뒤주차장","lat":37.650302,"lon":127.077545},{"name":"라이프청구신동아주변","lat":37.651316,"lon":127.077802},{"name":"주공5단지 옆주차장","lat":37.651617,"lon":127.076446},{"name":"청구건영아파트 옆주차장","lat":37.649959,"lon":127.073972},{"name":"한신동성아파트 옆주차장","lat":37.639674,"lon":127.074443},{"name":"한글비공영주차장","lat":37.643938,"lon":127.075519},{"name":"상계역 서측 주택가 공영주차장","lat":37.660005,"lon":127.071002},{"name":"공릉동 노외(구기계식)주차장","lat":37.620106,"lon":127.077421},{"name":"은빛1-2단지 옆 주차장","lat":37.680823,"lon":127.05422}],"전통시장·상점가":[{"name":"공릉동도깨비시장","lat":37.622843,"lon":127.077262},{"name":"공릉철길 골목형상점가","lat":37.626389,"lon":127.076735},{"name":"상계역전종합상가 상점가","lat":37.660473,"lon":127.072206},{"name":"상계주공15단지 상가 상점가","lat":37.667207,"lon":127.055562},{"name":"상계주공1단지 가상가 상점가","lat":37.646811,"lon":127.059745},{"name":"상계중앙시장","lat":37.65961,"lon":127.070331},{"name":"중계 씨앤미상가 상점가","lat":37.640688,"lon":127.067943},{"name":"중계동 시영2단지 무지개종합상가 상점가","lat":37.643356,"lon":127.065128},{"name":"중계동시영B상가상점가","lat":37.643214,"lon":127.064721}]},"null_test":{"도서관":{"cv":0.36,"p_upper":1.0,"p_lower":0.0,"null5":0.56,"null50":0.75,"null95":0.98,"n":34},"공영주차장":{"cv":0.98,"p_upper":0.2871,"p_lower":0.7129,"null5":0.67,"null50":0.89,"null95":1.16,"n":24},"전통시장·상점가":{"cv":1.88,"p_upper":0.0501,"p_lower":0.9499,"null5":1.14,"null50":1.45,"null95":1.88,"n":9},"total":{"cv":0.48,"p_upper":0.7396,"p_lower":0.2604,"null5":0.4,"null50":0.54,"null95":0.69,"n":67}},"dist_stats":{"도서관":{"max":1.5,"min":0.04,"over1km":1},"공영주차장":{"max":2.05,"min":0.08,"over1km":5},"전통시장·상점가":{"max":1.95,"min":0.05,"over1km":7}}},"b3":{"years":["2021","2022","2023","2024","2025","2026"],"cats":["식료품","의류·신발","생활용품","의료비","교통","교육","유흥","여가·문화","기타","음식"],"comp2025":[{"cat":"식료품","nowon":30.25,"median":18.37,"rank":2,"lq":1.65,"rz":1.11},{"cat":"의류·신발","nowon":1.23,"median":1.93,"rank":16,"lq":0.64,"rz":-0.57},{"cat":"생활용품","nowon":1.2,"median":1.13,"rank":12,"lq":1.06,"rz":0.09},{"cat":"의료비","nowon":17.78,"median":14.6,"rank":6,"lq":1.22,"rz":0.6},{"cat":"교통","nowon":3.61,"median":5.25,"rank":15,"lq":0.69,"rz":-0.42},{"cat":"교육","nowon":7.44,"median":3.22,"rank":3,"lq":2.31,"rz":2.34},{"cat":"유흥","nowon":2.22,"median":1.88,"rank":9,"lq":1.18,"rz":0.32},{"cat":"여가·문화","nowon":9.68,"median":10.46,"rank":14,"lq":0.92,"rz":-0.09},{"cat":"기타","nowon":4.06,"median":3.85,"rank":9,"lq":1.05,"rz":0.11},{"cat":"음식","nowon":22.54,"median":18.97,"rank":11,"lq":1.19,"rz":0.49}],"trend":{"교육":{"years":[{"year":"2021","nowon":6.97,"median":2.86,"q75":4.81,"rank":2},{"year":"2022","nowon":6.78,"median":2.75,"q75":4.42,"rank":2},{"year":"2023","nowon":7.02,"median":3.16,"q75":4.39,"rank":3},{"year":"2024","nowon":7.33,"median":3.09,"q75":4.41,"rank":3},{"year":"2025","nowon":7.44,"median":3.22,"q75":4.52,"rank":3},{"year":"2026","nowon":7.32,"median":2.98,"q75":5.37,"rank":3}],"quarters":22,"above_median":22,"top25_quarters":22,"sign_p":2.384185791015625e-07},"의료비":{"years":[{"year":"2021","nowon":14.6,"median":13.1,"q75":17.62,"rank":8},{"year":"2022","nowon":14.44,"median":12.44,"q75":16.8,"rank":9},{"year":"2023","nowon":14.91,"median":13.22,"q75":17.18,"rank":10},{"year":"2024","nowon":16.21,"median":14.12,"q75":16.21,"rank":7},{"year":"2025","nowon":17.78,"median":14.6,"q75":17.09,"rank":6},{"year":"2026","nowon":18.27,"median":15.26,"q75":20.16,"rank":8}],"quarters":22,"above_median":22,"top25_quarters":4,"sign_p":2.384185791015625e-07},"식료품":{"years":[{"year":"2021","nowon":35.16,"median":16.67,"q75":28.71,"rank":2},{"year":"2022","nowon":33.35,"median":20.29,"q75":26.56,"rank":2},{"year":"2023","nowon":32.18,"median":22.23,"q75":25.68,"rank":2},{"year":"2024","nowon":31.07,"median":21.71,"q75":25.29,"rank":2},{"year":"2025","nowon":30.25,"median":18.37,"q75":25.6,"rank":2},{"year":"2026","nowon":29.62,"median":20.06,"q75":25.03,"rank":2}],"quarters":22,"above_median":22,"top25_quarters":22,"sign_p":2.384185791015625e-07}},"dist2025":{"교육":[{"gu":"양천구","v":12.83},{"gu":"관악구","v":12.03},{"gu":"노원구","v":7.44},{"gu":"은평구","v":5.66},{"gu":"성북구","v":5.51},{"gu":"도봉구","v":5.11},{"gu":"강동구","v":4.52},{"gu":"마포구","v":4.04},{"gu":"중랑구","v":3.76},{"gu":"광진구","v":3.73},{"gu":"동대문구","v":3.67},{"gu":"강서구","v":3.47},{"gu":"송파구","v":3.22},{"gu":"서대문구","v":3.06},{"gu":"성동구","v":2.93},{"gu":"동작구","v":2.66},{"gu":"강북구","v":2.59},{"gu":"종로구","v":2.15},{"gu":"서초구","v":2.02},{"gu":"금천구","v":2.01},{"gu":"강남구","v":1.3},{"gu":"중구","v":0.67},{"gu":"용산구","v":0.54},{"gu":"영등포구","v":0.21},{"gu":"구로구","v":0.19}],"의료비":[{"gu":"서대문구","v":59.18},{"gu":"동대문구","v":25.57},{"gu":"은평구","v":23.15},{"gu":"양천구","v":21.49},{"gu":"강북구","v":19.97},{"gu":"노원구","v":17.78},{"gu":"중랑구","v":17.09},{"gu":"강서구","v":16.52},{"gu":"광진구","v":16.5},{"gu":"관악구","v":16.38},{"gu":"강동구","v":15.02},{"gu":"성북구","v":14.72},{"gu":"도봉구","v":14.6},{"gu":"금천구","v":13.64},{"gu":"성동구","v":12.69},{"gu":"송파구","v":11.99},{"gu":"동작구","v":11.24},{"gu":"서초구","v":11.02},{"gu":"종로구","v":10.97},{"gu":"마포구","v":9.05},{"gu":"강남구","v":5.17},{"gu":"용산구","v":2.21},{"gu":"영등포구","v":1.53},{"gu":"구로구","v":1.24},{"gu":"중구","v":0.45}],"식료품":[{"gu":"용산구","v":57.57},{"gu":"노원구","v":30.25},{"gu":"도봉구","v":29.81},{"gu":"중랑구","v":29.71},{"gu":"동대문구","v":28.69},{"gu":"성북구","v":26.97},{"gu":"관악구","v":25.6},{"gu":"강북구","v":25.04},{"gu":"은평구","v":24.92},{"gu":"양천구","v":23.19},{"gu":"광진구","v":22.53},{"gu":"금천구","v":21.57},{"gu":"성동구","v":18.37},{"gu":"동작구","v":15.67},{"gu":"강서구","v":15.58},{"gu":"강동구","v":15.05},{"gu":"마포구","v":13.83},{"gu":"서대문구","v":12.56},{"gu":"송파구","v":11.33},{"gu":"종로구","v":7.2},{"gu":"서초구","v":3.52},{"gu":"영등포구","v":1.49},{"gu":"강남구","v":1.42},{"gu":"구로구","v":1.27},{"gu":"중구","v":0.86}]},"mech":{"edu_school":{"rho":0.248,"p":0.2311},"med_old":{"rho":0.311,"p":0.1305},"points":[{"gu":"강남구","school":14.78,"edu":1.3,"old":17.67,"med":5.17},{"gu":"강동구","school":12.26,"edu":4.52,"old":20.31,"med":15.02},{"gu":"강북구","school":8.18,"edu":2.59,"old":26.88,"med":19.97},{"gu":"강서구","school":9.64,"edu":3.47,"old":21.24,"med":16.52},{"gu":"관악구","school":6.27,"edu":12.03,"old":19.23,"med":16.38},{"gu":"광진구","school":9.0,"edu":3.73,"old":18.67,"med":16.5},{"gu":"구로구","school":9.32,"edu":0.19,"old":22.56,"med":1.24},{"gu":"금천구","school":7.13,"edu":2.01,"old":22.52,"med":13.64},{"gu":"노원구","school":11.44,"edu":7.44,"old":22.27,"med":17.78},{"gu":"도봉구","school":9.1,"edu":5.11,"old":26.95,"med":14.6},{"gu":"동대문구","school":8.91,"edu":3.67,"old":20.15,"med":25.57},{"gu":"동작구","school":8.98,"edu":2.66,"old":20.37,"med":11.24},{"gu":"마포구","school":9.74,"edu":4.04,"old":17.41,"med":9.05},{"gu":"서대문구","school":9.65,"edu":3.06,"old":20.43,"med":59.18},{"gu":"서초구","school":14.65,"edu":2.02,"old":17.78,"med":11.02},{"gu":"성동구","school":8.89,"edu":2.93,"old":19.58,"med":12.69},{"gu":"성북구","school":10.63,"edu":5.51,"old":20.67,"med":14.72},{"gu":"송파구","school":12.25,"edu":3.22,"old":19.07,"med":11.99},{"gu":"양천구","school":14.04,"edu":12.83,"old":20.69,"med":21.49},{"gu":"영등포구","school":8.38,"edu":0.21,"old":19.32,"med":1.53},{"gu":"용산구","school":9.09,"edu":0.54,"old":19.42,"med":2.21},{"gu":"은평구","school":9.52,"edu":5.66,"old":23.22,"med":23.15},{"gu":"종로구","school":8.65,"edu":2.15,"old":21.53,"med":10.97},{"gu":"중구","school":7.07,"edu":0.67,"old":22.27,"med":0.45},{"gu":"중랑구","school":8.2,"edu":3.76,"old":23.95,"med":17.09}],"nowon_school":11.44,"seoul_school_median":9.1,"nowon_old":22.27,"seoul_old_median":20.43},"anomaly":{"구로구":95.5,"영등포구":86.3,"중구":79.8},"anomaly_med":"59.18%","anomaly_leis":"95.5%"},"geo":{"w":520,"h":751,"proj":{"minx":127.04148121127378,"maxy":37.69638438035926,"k":0.7917000288033318,"sx":8907.259130407403,"pad":10},"dong":{"월계1동":{"d":"M197.1,729.9L195.2,732.9L182.5,741.3L157.7,741.3L151.3,738.3L147.0,735.4L144.9,729.1L97.2,686.1L70.0,650.9L133.8,599.5L155.1,660.1L157.6,660.5L182.6,734.1L197.1,729.9Z","c":[124.6,673.3]},"월계2동":{"d":"M104.9,505.4L132.7,533.3L137.7,543.0L130.9,545.4L133.8,599.5L70.0,650.9L57.7,632.8L10.0,589.9L27.3,570.7L36.9,534.6L55.9,497.1L74.3,466.4L78.9,465.9L86.5,489.1L92.7,499.8L99.2,506.2L104.9,505.4Z","c":[81.1,558.1]},"월계3동":{"d":"M167.8,583.0L175.4,613.6L198.8,641.0L211.4,658.7L217.0,676.4L219.5,722.7L182.6,734.1L157.6,660.5L155.1,660.1L134.7,603.0L132.2,585.5L130.9,545.4L137.7,543.0L146.8,559.3L167.8,583.0Z","c":[165.3,627.3]},"공릉2동":{"d":"M501.3,490.7L507.0,509.8L510.0,554.7L507.6,578.0L499.1,597.1L460.5,626.8L447.4,664.5L451.3,675.6L462.9,683.0L433.3,692.1L426.2,700.3L401.8,716.7L395.5,716.2L373.6,707.8L348.9,693.5L322.0,688.9L310.9,693.6L293.2,697.0L288.9,692.5L278.4,688.3L271.1,681.3L268.6,676.0L262.9,642.0L254.5,623.3L239.4,606.9L220.3,591.6L248.6,594.5L258.0,559.6L286.9,542.2L292.8,534.2L303.2,511.6L323.7,503.8L346.9,505.0L356.1,502.5L381.3,489.2L384.7,478.1L383.5,460.9L386.9,463.1L407.3,465.2L450.6,462.1L469.0,463.3L479.3,470.9L490.3,489.2L501.3,490.7Z","c":[377.9,584.8]},"하계1동":{"d":"M256.9,458.8L269.0,473.5L275.4,477.6L281.2,475.0L288.0,479.4L303.4,507.7L303.2,511.6L292.8,534.2L286.9,542.2L258.0,559.6L248.6,594.5L220.3,591.6L213.2,588.8L202.3,563.8L188.5,524.0L206.6,517.7L224.2,484.6L216.5,465.0L240.8,456.2L243.9,464.1L253.7,472.5L256.9,458.8Z","c":[242.7,529.1]},"하계2동":{"d":"M188.5,524.0L202.3,563.8L213.2,588.8L171.6,594.3L167.8,583.0L146.8,559.3L132.7,533.3L141.5,516.4L150.2,537.4L188.5,524.0Z","c":[168.9,548.3]},"중계본동":{"d":"M383.5,460.9L384.7,478.1L381.3,489.2L356.1,502.5L346.9,505.0L323.7,503.8L303.2,511.6L303.4,507.7L288.0,479.4L281.2,475.0L275.4,477.6L269.0,473.5L256.9,458.8L258.5,421.6L268.3,397.8L268.7,392.6L324.2,370.5L328.0,375.0L346.6,379.1L372.0,379.5L377.5,393.6L368.3,423.8L370.3,433.7L376.7,450.0L383.5,460.9Z","c":[315.6,441.9]},"중계1동":{"d":"M268.7,392.6L268.3,397.8L258.5,421.6L256.9,458.8L253.7,472.5L243.9,464.1L240.8,456.2L216.5,465.0L201.2,418.8L221.0,395.9L224.6,386.9L226.1,377.2L268.7,392.6Z","c":[232.8,438.9]},"중계4동":{"d":"M380.1,311.2L369.4,351.1L341.2,364.2L268.7,392.6L226.1,377.2L222.5,348.7L242.2,320.8L252.4,311.0L264.2,312.6L273.1,318.1L304.3,312.3L343.7,300.9L356.5,304.4L357.4,306.2L380.1,311.2Z","c":[303.0,334.7]},"상계1동":{"d":"M289.5,12.6L306.2,25.8L308.2,25.4L311.9,31.1L317.9,58.0L282.4,79.8L275.8,80.4L260.1,101.0L253.2,117.3L247.8,136.0L236.7,184.5L220.4,202.5L204.4,210.5L194.9,207.3L159.7,223.6L139.3,224.8L128.3,233.5L114.1,240.4L62.5,234.3L64.0,217.2L76.7,154.6L80.6,138.1L83.2,134.0L84.2,123.3L83.6,113.1L75.5,93.4L104.1,72.7L118.2,70.7L143.3,78.5L176.6,68.2L202.7,30.7L206.8,28.0L214.1,30.6L229.6,28.1L242.6,18.1L262.9,10.0L289.5,12.6Z","c":[166.8,128.6]},"상계2동":{"d":"M222.5,348.7L226.1,377.2L224.6,386.9L221.0,395.9L215.4,403.6L201.2,418.8L190.1,371.9L146.1,384.3L143.6,372.3L152.7,370.0L151.8,357.3L158.9,343.6L177.3,339.4L180.9,320.2L222.5,348.7Z","c":[188.3,363.6]},"상계5동":{"d":"M211.9,263.2L217.8,268.6L216.8,287.4L220.5,294.0L236.7,309.4L242.2,320.8L222.5,348.7L180.9,320.2L188.0,264.2L201.0,262.3L206.6,264.3L211.9,263.2Z","c":[205.9,301.7]},"상계8동":{"d":"M114.1,240.4L124.2,296.8L126.7,300.8L131.4,323.5L80.4,318.0L77.5,293.3L67.7,275.1L63.1,262.2L61.8,253.1L62.5,234.3L114.1,240.4Z","c":[97.3,284.2]},"상계9동":{"d":"M211.9,263.2L206.6,264.3L201.0,262.3L188.0,264.2L180.7,321.6L161.2,321.7L164.8,291.4L152.0,288.0L126.8,293.3L126.7,300.8L124.2,296.8L114.1,240.4L128.3,233.5L139.3,224.8L159.7,223.6L186.9,211.2L184.8,240.8L211.9,263.2Z","c":[153.5,276.2]},"상계10동":{"d":"M180.7,321.6L177.3,339.4L158.9,343.6L151.8,357.3L152.7,370.0L99.6,383.2L87.2,350.5L81.0,328.2L80.4,318.0L131.4,323.5L126.7,300.8L126.8,293.3L153.8,287.8L164.8,291.4L161.2,321.7L180.7,321.6Z","c":[130.5,333.8]},"상계3·4동":{"d":"M393.0,77.0L396.7,103.0L393.4,113.6L391.9,117.4L385.1,120.3L372.0,139.9L365.0,163.2L368.2,178.4L373.2,180.1L377.6,186.0L392.6,224.8L392.5,241.3L380.1,311.2L357.4,306.2L356.5,304.4L343.7,300.9L304.3,312.3L273.1,318.1L264.2,312.6L252.4,311.0L242.2,320.8L236.7,309.4L220.5,294.0L216.8,287.4L217.8,268.6L184.8,240.8L186.9,211.2L194.9,207.3L204.4,210.5L214.9,206.3L220.4,202.5L236.7,184.5L253.2,117.3L260.1,101.0L275.8,80.4L282.4,79.8L316.4,59.4L325.6,64.1L345.0,69.0L351.6,67.8L372.1,69.7L387.1,74.3L393.0,77.0Z","c":[304.3,194.3]},"상계6·7동":{"d":"M201.2,418.8L181.3,429.6L149.9,466.7L148.4,470.8L146.5,499.2L141.5,516.4L132.7,533.3L104.9,505.4L111.6,459.0L100.8,419.5L99.6,383.2L143.6,372.3L146.1,384.3L190.1,371.9L201.2,418.8Z","c":[138.2,444.3]},"중계2·3동":{"d":"M201.2,418.8L224.2,484.6L206.6,517.7L150.2,537.4L141.5,516.4L146.5,499.2L149.0,468.6L181.3,429.6L201.2,418.8Z","c":[184.9,476.6]},"공릉1동":{"d":"M220.3,591.6L239.4,606.9L254.2,622.9L262.9,642.0L269.7,679.1L276.7,687.2L288.9,692.5L293.2,697.0L221.0,729.3L217.0,676.4L211.4,658.7L198.8,641.0L175.4,613.6L171.6,594.3L213.2,588.8L220.3,591.6Z","c":[240.9,667.6]}}}};
+const $=id=>document.getElementById(id);
+const BLUE='#4356c5',BLUE2='#6476cf',GRAY='#b9bfd0',TRACK='#edf0f6',INK='#222638',MUTED='#8a91a5';
+const fmt=(n,d=1)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+function bindTips(root){root.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>showTip(e,el.dataset.tip));el.addEventListener('mouseleave',hideTip)})}
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" style="max-width:${w}px;display:block">${inner}</svg>`;
+const A=DATA.a1,B=DATA.b3;
+const TYPES=A.main, TL={'도서관':'도서관','공영주차장':'공영주차장','전통시장·상점가':'전통시장·상점가','total':'세 시설 합계'};
+$('asof').textContent=DATA.asof;
+
+/* ---------- verdicts ---------- */
+const nt=A.null_test;
+function a1Verdict(k){const t=nt[k];if(t.p_upper<0.05)return['v-yes','편중 (H₁ 채택)'];if(t.p_lower<0.05)return['v-no','오히려 고르게 배치'];if(t.p_upper<0.1)return['v-part','편중 경향 (경계)'];return['v-no','차이 없음 (H₀ 유지)']}
+const tr=B.trend;
+function b3Verdict(k){const t=tr[k];if(t.sign_p<0.05&&t.top25_quarters>=t.quarters/2)return['v-yes','채택 · 서울 상위권'];if(t.sign_p<0.05)return['v-yes','채택 · 중앙값 초과'];return['v-no','기각']}
+const pfmt=p=>p<0.001?'< 0.001':p.toFixed(3);
+$('tiles').innerHTML=`
+<div class="tile"><small>▦　A1 · 생활 편의</small><strong style="font-size:20px">전체 편중 <span class="verdict v-no">기각</span></strong><small>세 시설 합계 p(상측) = ${pfmt(nt.total.p_upper)} · 전통시장만 편중 경향(p = ${pfmt(nt['전통시장·상점가'].p_upper)})</small></div>
+<div class="tile"><small>▦　B3 · 소비 구조</small><strong style="font-size:20px">교육·의료 <span class="verdict v-yes">채택</span></strong><small>교육 ${tr['교육'].above_median}/${tr['교육'].quarters}분기 · 의료 ${tr['의료비'].above_median}/${tr['의료비'].quarters}분기 서울 중앙값 초과 (p ${pfmt(tr['교육'].sign_p)})</small></div>
+<div class="tile"><small>▦　한 줄 요약</small><strong style="font-size:17px;line-height:1.45">시설은 대체로 인구만큼 있고, 노원구에서 쓰는 돈은 학원·병원·장보기에 몰린다.</strong></div>`;
+
+/* ---------- A1: null range chart ---------- */
+(function(){
+  const keys=[...TYPES,'total'],W=520,rowH=46,L=130,R=20,H=keys.length*rowH+34;
+  const max=Math.max(...keys.map(k=>Math.max(nt[k].null95,nt[k].cv)))*1.1;
+  const x=v=>L+(W-L-R)*v/max;
+  let g='';
+  [0,0.5,1,1.5,2].filter(t=>t<=max).forEach(t=>{g+=`<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${H-22}" stroke="#eef0f5"/><text x="${x(t)}" y="${H-6}" text-anchor="middle" class="muted">${t}</text>`});
+  keys.forEach((k,i)=>{const t=nt[k],y=28+i*rowH;const [cls,lab]=a1Verdict(k);
+    g+=`<text x="0" y="${y+5}" style="font-weight:600;fill:${INK}">${TL[k]}</text><text x="0" y="${y+21}" class="muted">시설 ${t.n}곳</text>
+    <rect x="${x(t.null5)}" y="${y-6}" width="${x(t.null95)-x(t.null5)}" height="12" rx="4" fill="#dfe3ef"/>
+    <line x1="${x(t.null50)}" x2="${x(t.null50)}" y1="${y-9}" y2="${y+9}" stroke="${MUTED}" stroke-width="2"/>
+    <circle cx="${x(t.cv)}" cy="${y}" r="7" fill="${BLUE}" stroke="#fff" stroke-width="2" data-tip="<b>${TL[k]}</b><br>실제 CV ${t.cv}<br>무작위 배치 90% 범위 ${t.null5} ~ ${t.null95}<br>p(상측) ${pfmt(t.p_upper)} · p(하측) ${pfmt(t.p_lower)}"/>
+    <rect x="${x(t.cv)-14}" y="${y-14}" width="28" height="28" fill="transparent" data-tip="<b>${TL[k]}</b><br>실제 CV ${t.cv}<br>무작위 배치 90% 범위 ${t.null5} ~ ${t.null95}<br>p(상측) ${pfmt(t.p_upper)} · p(하측) ${pfmt(t.p_lower)}"/>`});
+  g+=`<text x="${W-R}" y="10" text-anchor="end" class="muted" style="font-size:11px">변동계수(CV) →</text>`;
+  $('a1-null').innerHTML=svg(W,H,g);bindTips($('a1-null'));
+  $('a1-null-tbl').innerHTML='<thead><tr><th>시설</th><th>실제 CV</th><th>무작위 중앙값</th><th>p(상측)</th><th>판정</th></tr></thead><tbody>'+keys.map(k=>{const t=nt[k],[c,l]=a1Verdict(k);return`<tr><td>${TL[k]}</td><td>${t.cv}</td><td>${t.null50}</td><td>${pfmt(t.p_upper)}</td><td><span class="verdict ${c}">${l}</span></td></tr>`}).join('')+'</tbody>';
+})();
+
+/* ---------- A1: map + bars ---------- */
+const G=DATA.geo, dongs=A.dongs, byDong=Object.fromEntries(dongs.map(d=>[d.dong,d]));
+const METRICS=[['total_p10k','세 시설 합계'],['도서관_p10k','도서관'],['공영주차장_p10k','공영주차장'],['전통시장·상점가_p10k','전통시장']];
+const LAYERS=[['도서관','#2f3f9e','●'],['공영주차장','#c06a00','■'],['전통시장·상점가','#1f7a4a','▲']];
+let metric='total_p10k', layersOn=new Set(['전통시장·상점가']);
+const RAMP=['#eef1fc','#cfd7f6','#a7b4ec','#7486da','#4356c5','#2c3a99'];
+function proj(lat,lon){const p=G.proj;return[p.pad+(lon-p.minx)*p.k*p.sx,p.pad+(p.maxy-lat)*p.sx]}
+function shapeMark(t,x,y,c,name){const tipH=`data-tip="<b>${esc(name)}</b><br>${t}"`;
+  if(t==='도서관')return`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.5" ${tipH}/>`;
+  if(t==='공영주차장')return`<rect x="${x-4}" y="${y-4}" width="8" height="8" rx="1.5" fill="${c}" stroke="#fff" stroke-width="1.5" ${tipH}/>`;
+  return`<path d="M${x},${y-6}L${x+5.5},${y+4}L${x-5.5},${y+4}Z" fill="${c}" stroke="#fff" stroke-width="1.5" ${tipH}/>`}
+function drawA1(){
+  const vals=dongs.map(d=>d[metric]),mx=Math.max(...vals);
+  const bin=v=>mx===0?0:Math.min(RAMP.length-1,Math.floor(v/mx*(RAMP.length-1)+1e-9));
+  let g='';
+  for(const [n,o] of Object.entries(G.dong)){const d=byDong[n];const v=d[metric];
+    const t=`<b>${n}</b><br>인구 ${d.pop.toLocaleString()}명 · 65세+ ${d.old}%<br>도서관 ${d['도서관']} · 주차장 ${d['공영주차장']} · 시장 ${d['전통시장·상점가']}<br>${METRICS.find(m=>m[0]===metric)[1]} 1만 명당 <b>${fmt(v,2)}</b>`;
+    g+=`<path d="${o.d}" fill="${RAMP[bin(v)]}" stroke="#fff" stroke-width="1.5" data-tip="${t}"/>`}
+  for(const [n,o] of Object.entries(G.dong)){g+=`<text x="${o.c[0]}" y="${o.c[1]}" text-anchor="middle" style="font-size:10.5px;fill:${INK};paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none">${n}</text>`}
+  LAYERS.forEach(([t,c])=>{if(!layersOn.has(t))return;(A.points[t]||[]).forEach(p=>{const [x,y]=proj(p.lat,p.lon);g+=shapeMark(t,x,y,c,p.name)})});
+  $('a1-map').innerHTML=svg(G.w,G.h,g);bindTips($('a1-map'));
+  $('a1-map-legend').innerHTML=`<span>적음</span>`+RAMP.map(c=>`<i style="background:${c};width:22px;margin:0"></i>`).join('')+`<span>많음 (최대 ${fmt(mx,2)})</span>`;
+  // bars
+  const lab=METRICS.find(m=>m[0]===metric)[1];$('a1-bar-title').textContent=`행정동 순위 · ${lab} 1만 명당`;
+  const s=[...dongs].sort((a,b)=>b[metric]-a[metric]),W=520,rh=24,L=78,R=50,H=s.length*rh+8;
+  const x=v=>L+(W-L-R)*(mx?v/mx:0);let b='';
+  s.forEach((d,i)=>{const y=4+i*rh,w=Math.max(0,x(d[metric])-L);const t=`<b>${d.dong}</b><br>${lab} 1만 명당 ${fmt(d[metric],2)}<br>도서관 ${d['도서관']} · 주차장 ${d['공영주차장']} · 시장 ${d['전통시장·상점가']}`;
+    b+=`<text x="${L-8}" y="${y+15}" text-anchor="end">${d.dong}</text><rect x="${L}" y="${y+5}" width="${W-L-R}" height="12" rx="4" fill="${TRACK}"/>${w>0?`<rect x="${L}" y="${y+5}" width="${w}" height="12" rx="4" fill="${BLUE2}"/>`:''}<text x="${L+w+6}" y="${y+15}" class="mono">${fmt(d[metric],2)}</text><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="${t}"/>`});
+  $('a1-bars').innerHTML=svg(W,H,b);bindTips($('a1-bars'));
+}
+$('a1-metric').innerHTML=METRICS.map(([k,l])=>`<button data-m="${k}" class="${k===metric?'on':''}">${l}</button>`).join('');
+$('a1-metric').onclick=e=>{const m=e.target.dataset.m;if(!m)return;metric=m;[...$('a1-metric').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));drawA1()};
+$('a1-layers').innerHTML='<span style="font-size:12px;color:#737b91;align-self:center">위치 표시:</span>'+LAYERS.map(([t,c,s])=>`<button data-l="${t}" class="${layersOn.has(t)?'on':''}"><span style="color:${layersOn.has(t)?'#fff':c}">${s}</span> ${t==='전통시장·상점가'?'전통시장':t}</button>`).join('');
+$('a1-layers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.l;layersOn.has(t)?layersOn.delete(t):layersOn.add(t);b.classList.toggle('on');b.querySelector('span').style.color=layersOn.has(t)?'#fff':LAYERS.find(l=>l[0]===t)[1];drawA1()};
+drawA1();
+
+/* ---------- A1: distance ---------- */
+(function(){const k='전통시장·상점가',s=[...dongs].sort((a,b)=>b.dist[k]-a.dist[k]),W=520,rh=24,L=78,R=50,H=s.length*rh+26,mx=Math.max(2,...s.map(d=>d.dist[k]));
+  const x=v=>L+(W-L-R)*v/mx;let g='';
+  s.forEach((d,i)=>{const y=4+i*rh,v=d.dist[k],w=x(v)-L;g+=`<text x="${L-8}" y="${y+15}" text-anchor="end">${d.dong}</text><rect x="${L}" y="${y+5}" width="${w}" height="12" rx="4" fill="${v>1?BLUE:'#c3cbea'}"/><text x="${L+w+6}" y="${y+15}" class="mono">${fmt(v,2)}km</text><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="<b>${d.dong}</b><br>가장 가까운 전통시장 ${fmt(v,2)}km<br>가장 가까운 도서관 ${fmt(d.dist['도서관'],2)}km<br>가장 가까운 공영주차장 ${fmt(d.dist['공영주차장'],2)}km"/>`});
+  g+=`<line x1="${x(1)}" x2="${x(1)}" y1="2" y2="${H-20}" stroke="${INK}" stroke-dasharray="4 4" stroke-width="1"/><text x="${x(1)}" y="${H-5}" text-anchor="middle" class="muted">1km</text>`;
+  $('a1-dist').innerHTML=svg(W,H,g);bindTips($('a1-dist'))})();
+
+/* ---------- A1: scatter ---------- */
+(function(){const W=520,H=300,L=46,R=16,T=12,Bm=40;const xs=dongs.map(d=>d.old),ys=dongs.map(d=>d.index);
+  const x0=Math.floor(Math.min(...xs)-1),x1=Math.ceil(Math.max(...xs)+1),y0=Math.floor(Math.min(...ys)*2)/2-0.25,y1=Math.ceil(Math.max(...ys)*2)/2+0.25;
+  const X=v=>L+(W-L-R)*(v-x0)/(x1-x0),Y=v=>T+(H-T-Bm)*(1-(v-y0)/(y1-y0));let g='';
+  for(let t=Math.ceil(x0/5)*5;t<=x1;t+=5)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H-Bm}" stroke="#eef0f5"/><text x="${X(t)}" y="${H-Bm+16}" text-anchor="middle" class="muted">${t}%</text>`;
+  for(let t=Math.ceil(y0*2)/2;t<=y1;t+=0.5)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?'#cfd3df':'#eef0f5'}"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" class="muted">${t}</text>`;
+  dongs.forEach(d=>{g+=`<circle cx="${X(d.old)}" cy="${Y(d.index)}" r="5" fill="${BLUE2}" stroke="#fff" stroke-width="2" data-tip="<b>${d.dong}</b><br>65세 이상 ${d.old}%<br>편의지수 ${d.index}"/>`});
+  [...dongs].sort((a,b)=>a.index-b.index).filter((d,i,a)=>i<2||i>=a.length-2).forEach(d=>g+=`<text x="${X(d.old)+8}" y="${Y(d.index)+4}" style="font-size:11px">${d.dong}</text>`);
+  g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="muted">65세 이상 인구 비율 →</text><text x="${L}" y="${T-2}" class="muted" style="font-size:11px">편의지수 ↑</text>`;
+  const s=A.spearman_old_index;
+  $('a1-scatter').innerHTML=svg(W,H,g)+`<p class="sub" style="margin:8px 0 0">스피어만 ρ = ${s.rho}, p = ${s.p} → 고령인구가 많은 동이라고 편의시설이 적지도, 많지도 않습니다.</p>`;bindTips($('a1-scatter'))})();
+
+/* ---------- A1: text + table ---------- */
+(function(){const low=[...dongs].sort((a,b)=>a.total_p10k-b.total_p10k).slice(0,3),hi=[...dongs].sort((a,b)=>b.total_p10k-a.total_p10k).slice(0,2);
+  const mk=nt['전통시장·상점가'],ds=A.dist_stats;const zeroMk=dongs.filter(d=>d['전통시장·상점가']===0).length,zeroPk=dongs.filter(d=>d['공영주차장']===0).length;
+  $('a1-lead').innerHTML=`<b>결론:</b> 세 시설을 합치면 노원구의 시설 분포는 ‘인구 비례 무작위 배치’와 구별되지 않습니다(p = ${pfmt(nt.total.p_upper)}). 다만 <b>시설 종류별로 성격이 다릅니다</b> — 도서관은 우연보다 훨씬 고르게, 전통시장은 일부 동에 몰려 있습니다.`;
+  $('a1-find').innerHTML=[
+   `<b>도서관은 의도적으로 고르게 배치된 것으로 보입니다.</b> 실제 CV ${nt['도서관'].cv}는 무작위 배치 범위(${nt['도서관'].null5}~${nt['도서관'].null95})보다도 낮습니다(p(하측) ${pfmt(nt['도서관'].p_lower)}). 19개 동 모두 도서관이 1곳 이상 있고, 동 중심에서 1km 넘게 떨어진 동은 ${ds['도서관'].over1km}곳뿐입니다.`,
+   `<b>전통시장은 편중 경향이 있지만 통계적으로는 경계 수준입니다</b>(p = ${pfmt(mk.p_upper)}). 9곳이 공릉·상계·중계 5개 동에 있고 ${zeroMk}개 동에는 없습니다. 동 중심에서 가장 가까운 시장까지 1km를 넘는 동이 ${ds['전통시장·상점가'].over1km}곳입니다.`,
+   `<b>공영주차장</b>은 ${zeroPk}개 동에 없지만, 24곳을 무작위로 놓아도 이 정도 차이는 흔히 생깁니다(p = ${pfmt(nt['공영주차장'].p_upper)}).`,
+   `인구 1만 명당 시설이 가장 적은 동은 ${low.map(d=>`${d.dong}(${fmt(d.total_p10k,2)})`).join(', ')}, 가장 많은 동은 ${hi.map(d=>`${d.dong}(${fmt(d.total_p10k,2)})`).join(', ')}입니다. 특히 공릉2동은 노원구에서 인구가 가장 많은데(${byDong['공릉2동'].pop.toLocaleString()}명) 공영주차장과 전통시장이 하나도 없습니다.`,
+   `<b>보완 포인트:</b> 처음 제안했던 ‘CV ≥ 0.3이면 불균등’ 기준은 시설 수가 적을 때 우연만으로도 쉽게 넘는 값이었습니다(합계 기준 무작위 배치 중앙값 ${nt.total.null50}). 그래서 무작위 배치와 비교하는 검정으로 바꿨습니다.`
+  ].map(s=>`<li>${s}</li>`).join('');
+  const cols=['dong','pop','old','도서관','공영주차장','전통시장·상점가','total_p10k','index'],hd=['행정동','인구','65세+ %','도서관','공영주차장','전통시장','1만 명당 합계','편의지수'];
+  $('a1-table').innerHTML='<thead><tr>'+hd.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+dongs.map(d=>'<tr>'+cols.map(c=>`<td>${typeof d[c]==='number'?(c==='pop'?d[c].toLocaleString():d[c]):d[c]}</td>`).join('')+'</tr>').join('')+'</tbody>';
+})();
+
+/* ---------- B3 ---------- */
+$('b3-anom-med').textContent=B.anomaly_med;$('b3-anom-leis').textContent=B.anomaly_leis;
+(function(){const c=[...B.comp2025].sort((a,b)=>b.lq-a.lq),W=520,rh=30,L=78,R=56,H=c.length*rh+30,mx=Math.ceil(Math.max(...c.map(d=>Math.max(d.nowon,d.median)))/5)*5;
+  const x=v=>L+(W-L-R)*v/mx;let g='';
+  for(let t=0;t<=mx;t+=10)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="4" y2="${H-24}" stroke="#eef0f5"/><text x="${x(t)}" y="${H-8}" text-anchor="middle" class="muted">${t}%</text>`;
+  c.forEach((d,i)=>{const y=14+i*rh;const hi=d.cat==='교육'||d.cat==='의료비';
+    g+=`<text x="${L-8}" y="${y+4}" text-anchor="end" style="${hi?'font-weight:700;fill:'+INK:''}">${d.cat}</text><line x1="${x(Math.min(d.nowon,d.median))}" x2="${x(Math.max(d.nowon,d.median))}" y1="${y}" y2="${y}" stroke="#d5d9e5" stroke-width="2"/><circle cx="${x(d.median)}" cy="${y}" r="5.5" fill="${GRAY}" stroke="#fff" stroke-width="2"/><circle cx="${x(d.nowon)}" cy="${y}" r="6.5" fill="${BLUE}" stroke="#fff" stroke-width="2"/><text x="${W-4}" y="${y+4}" text-anchor="end" class="mono" style="${d.lq>=1.2?'font-weight:700;fill:'+INK:''}">×${d.lq.toFixed(2)}</text><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent" data-tip="<b>${d.cat}</b> (2025)<br>노원구 ${d.nowon}% · 서울 중앙값 ${d.median}%<br>서울 25개 구 중 ${d.rank}위"/>`});
+  $('b3-dots').innerHTML=svg(W,H,g);bindTips($('b3-dots'))})();
+(function(){const ks=['교육','의료비','식료품'];$('b3-test').innerHTML='<thead><tr><th>항목</th><th>중앙값 초과</th><th>상위 25%</th><th>부호검정 p</th><th>판정</th></tr></thead><tbody>'+ks.map(k=>{const t=tr[k],[c,l]=b3Verdict(k);return`<tr><td>${k}${k==='식료품'?' <small>(참고)</small>':''}</td><td>${t.above_median}/${t.quarters}</td><td>${t.top25_quarters}/${t.quarters}</td><td>${pfmt(t.sign_p)}</td><td><span class="verdict ${c}">${l}</span></td></tr>`}).join('')+'</tbody>';
+  const m=B.mech;$('b3-mech').innerHTML=`<b>왜 그럴까? (보조 분석)</b><br>25개 구에서 학령인구(5~19세) 비율과 교육 지출 비중의 상관은 약했습니다(ρ = ${m.edu_school.rho}, p = ${m.edu_school.p}). 고령인구 비율과 의료 지출 비중도 마찬가지입니다(ρ = ${m.med_old.rho}, p = ${m.med_old.p}). 즉 노원구의 높은 교육 비중은 ‘아이가 많아서’라기보다 <b>중계동 학원가처럼 교육 업종이 모인 상권 특성</b>을 반영할 가능성이 큽니다. (노원구 학령인구 ${m.nowon_school}% vs 서울 중앙값 ${m.seoul_school_median}%)`})();
+(function(){const ks=['교육','의료비','식료품'];$('b3-trend').innerHTML=ks.map(k=>`<div><h4 style="margin:0 0 6px;font-size:14px">${k}</h4><div id="tr-${k}"></div></div>`).join('');
+  ks.forEach(k=>{const r=tr[k].years,W=300,H=190,L=34,R=12,T=14,Bm=26;const vs=r.flatMap(d=>[d.nowon,d.median]);const y0=Math.floor(Math.min(...vs)/5)*5,y1=Math.ceil(Math.max(...vs)/5)*5||5;
+    const X=i=>L+(W-L-R)*i/(r.length-1),Y=v=>T+(H-T-Bm)*(1-(v-y0)/(y1-y0));let g='';
+    const step=(y1-y0)>20?10:5;for(let t=y0;t<=y1;t+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#eef0f5"/><text x="${L-5}" y="${Y(t)+4}" text-anchor="end" class="muted" style="font-size:11px">${t}%</text>`;
+    r.forEach((d,i)=>g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" class="muted" style="font-size:11px">${d.year.slice(2)}${d.year==='2026'?'*':''}</text>`);
+    const line=(key,c)=>`<path d="${r.map((d,i)=>(i?'L':'M')+X(i)+','+Y(d[key])).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    g+=line('median',GRAY)+line('nowon',BLUE);
+    r.forEach((d,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(d.nowon)}" r="4" fill="${BLUE}" stroke="#fff" stroke-width="1.5"/><rect x="${X(i)-14}" y="${T}" width="28" height="${H-T-Bm}" fill="transparent" data-tip="<b>${k} · ${d.year}${d.year==='2026'?' (1~2분기)':''}</b><br>노원구 ${d.nowon}% (${d.rank}위)<br>서울 중앙값 ${d.median}%"/>`});
+    const last=r[r.length-1];g+=`<text x="${W-R}" y="${Y(last.nowon)-8}" text-anchor="end" style="font-size:11px;fill:${INK}">노원 ${last.nowon}%</text>`;
+    $('tr-'+k).innerHTML=svg(W,H,g);bindTips($('tr-'+k))})})();
+(function(){const ks=['교육','의료비','식료품'];let cur='교육';
+  const draw=()=>{const s=B.dist2025[cur],W=520,rh=20,L=72,R=48,H=s.length*rh+8,mx=Math.max(...s.map(d=>d.v));const x=v=>L+(W-L-R)*v/mx;let g='';
+    const med=[...s].map(d=>d.v).sort((a,b)=>a-b)[12];
+    s.forEach((d,i)=>{const y=4+i*rh,n=d.gu==='노원구';g+=`<text x="${L-8}" y="${y+13}" text-anchor="end" style="${n?'font-weight:700;fill:'+INK:''}">${d.gu}</text><rect x="${L}" y="${y+4}" width="${Math.max(2,x(d.v)-L)}" height="11" rx="4" fill="${n?BLUE:'#d3d8e6'}"/><text x="${x(d.v)+6}" y="${y+13}" class="mono" style="font-size:11px">${d.v}%</text><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="<b>${d.gu}</b><br>2025년 ${cur} 비중 ${d.v}% (${i+1}위)"/>`});
+    g+=`<line x1="${x(med)}" x2="${x(med)}" y1="2" y2="${H-4}" stroke="${INK}" stroke-dasharray="4 4"/><text x="${x(med)+4}" y="${H-6}" class="muted" style="font-size:11px">서울 중앙값 ${med}%</text>`;
+    $('b3-rank').innerHTML=svg(W,H,g);bindTips($('b3-rank'));$('b3-rank').previousElementSibling.previousElementSibling.previousElementSibling.textContent=`2025년 ${cur} 지출 비중: 서울 25개 구 순위`};
+  $('b3-rank-sel').innerHTML=ks.map(k=>`<button data-k="${k}" class="${k===cur?'on':''}">${k}</button>`).join('');
+  $('b3-rank-sel').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cur=k;[...$('b3-rank-sel').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));draw()};draw()})();
+(function(){const c=Object.fromEntries(B.comp2025.map(d=>[d.cat,d])),e=tr['교육'],m=tr['의료비'],f=tr['식료품'];
+  $('b3-lead').innerHTML=`<b>결론:</b> 교육 지출 비중은 22개 분기 내내 서울 중앙값을 넘었고 늘 상위 3위 안이었습니다 → <b>채택</b>. 의료 지출 비중도 22개 분기 모두 중앙값을 넘었지만 순위는 6~10위로 ‘상위권’까지는 아닙니다 → <b>채택(중앙값 기준)</b>.`;
+  $('b3-find').innerHTML=[
+   `<b>교육</b>: 2025년 노원구 ${c['교육'].nowon}% vs 서울 중앙값 ${c['교육'].median}% (약 ${c['교육'].lq.toFixed(1)}배), 서울 ${c['교육'].rank}위. 22개 분기 중 ${e.top25_quarters}개 분기에서 상위 25% 안에 들었습니다.`,
+   `<b>의료</b>: 2025년 ${c['의료비'].nowon}% vs ${c['의료비'].median}% (${c['의료비'].lq.toFixed(2)}배), ${c['의료비'].rank}위. 2021년 ${m.years[0].nowon}% → 2025년 ${c['의료비'].nowon}%로 비중이 꾸준히 커지고 있습니다.`,
+   `<b>예상 밖 발견 — 식료품</b>: 노원구는 식료품 비중이 ${c['식료품'].nowon}%로 서울 ${c['식료품'].rank}위입니다(중앙값 ${c['식료품'].median}%). 장보기·학원·병원처럼 <b>생활에 꼭 필요한 소비</b>가 동네 안에서 이루어지는 ‘생활밀착형 상권’이라는 뜻입니다.`,
+   `반대로 교통(×${c['교통'].lq.toFixed(2)}), 의류·신발(×${c['의류·신발'].lq.toFixed(2)}), 여가·문화(×${c['여가·문화'].lq.toFixed(2)})는 서울 중앙값보다 낮습니다. 이런 소비는 노원구 밖에서 하는 경우가 많다는 해석이 가능하며, A1에서 본 편의시설 분포와 함께 생각해 볼 지점입니다.`
+  ].map(s=>`<li>${s}</li>`).join('')})();
+</script>
+</body>
+</html>
